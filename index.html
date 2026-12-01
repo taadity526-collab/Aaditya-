@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aadity Studio - OTT & Micro-Drama Streaming</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a0a0d">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0a0a0d;
+      color: #ffffff;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    /* Outlined Rank Number Effect matching screenshot */
+    .rank-outline {
+      font-size: 6.2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #0a0a0d;
+      -webkit-text-stroke: 2px #5865f2;
+      text-shadow: 0 0 18px rgba(88, 101, 242, 0.35);
+      user-select: none;
+      pointer-events: none;
+    }
+    .vip-btn-glow {
+      background: linear-gradient(90deg, #7c3aed 0%, #9333ea 100%);
+      box-shadow: 0 0 16px rgba(139, 61, 255, 0.45);
+    }
+    .poster-card {
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      background: #16161d;
+    }
+    .slide-drawer {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-[#0a0a0d] text-white min-h-screen flex justify-center">
+
+  <!-- Main Mobile Container -->
+  <div class="w-full max-w-[440px] bg-[#0a0a0d] min-h-screen relative pb-24 shadow-2xl border-x border-white/5 overflow-x-hidden">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#0a0a0d]/95 backdrop-blur-md px-4 py-3 flex items-center justify-between border-b border-white/5">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleDrawer(true)" class="p-1.5 text-white hover:text-purple-400 transition" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="15" y2="12"></line>
+            <line x1="3" y1="18" x2="9" y2="18"></line>
+          </svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center font-extrabold text-sm shadow-md shadow-purple-600/30">A</div>
+          <span class="font-extrabold text-base tracking-tight bg-gradient-to-r from-white to-purple-300 bg-clip-text text-transparent">Aadity Studio</span>
+        </div>
+      </div>
+
+      <button onclick="openVipModal()" class="vip-btn-glow px-3.5 py-1.5 rounded-full text-xs font-bold text-white flex items-center gap-1.5 active:scale-95 transition">
+        <span class="text-amber-300 text-sm">👑</span>
+        <span>Start Trial</span>
+        <span>→</span>
+      </button>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="view-home" class="px-4 pt-3 space-y-6">
+      <!-- Hero Featured Carousel -->
+      <section class="relative">
+        <div id="hero-slider" class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-[#16161d] border border-white/10 shadow-xl cursor-pointer" onclick="playCurrentHero()">
+          <img id="hero-img" src="" alt="Featured Show" class="w-full h-full object-cover transition-all duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+          <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+            <div class="bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/15">
+              <p id="hero-title" class="text-xs font-semibold text-white/95 truncate max-w-[260px]">Operation: Papa Meri Jaan</p>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center shadow-lg">
+              <i class="fas fa-play text-xs text-white ml-0.5"></i>
+            </div>
+          </div>
+        </div>
+        <!-- Carousel Dots -->
+        <div id="hero-dots" class="flex justify-center items-center gap-1.5 mt-3"></div>
+      </section>
+
+      <!-- Trending Now Section -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-1.5">
+            <span>Trending Now</span>
+            <span>🔥</span>
+          </h2>
+          <span class="text-[11px] text-purple-400 font-semibold">Top Picks</span>
+        </div>
+
+        <!-- 2-Column Ranked Grid -->
+        <div id="trending-grid" class="grid grid-cols-2 gap-x-4 gap-y-6"></div>
+      </section>
+    </main>
+
+    <!-- EXPLORE VIEW -->
+    <main id="view-explore" class="hidden px-4 pt-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold">Explore Micro-Dramas 🎬</h2>
+        <span class="text-xs text-gray-400" id="explore-count"></span>
+      </div>
+      <div id="explore-list" class="space-y-4"></div>
+    </main>
+
+    <!-- DOWNLOADS VIEW -->
+    <main id="view-downloads" class="hidden px-4 pt-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold">Offline Downloads 📥</h2>
+        <span class="text-xs text-purple-400 font-semibold" id="downloads-count">0 Saved</span>
+      </div>
+      <div id="downloads-list" class="space-y-3"></div>
+    </main>
+
+    <!-- SEARCH VIEW -->
+    <main id="view-search" class="hidden px-4 pt-4 space-y-4">
+      <div class="relative">
+        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+        <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="Search shows, romance, thriller..." class="w-full bg-[#16161d] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+      </div>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="filterGenre('All')" class="genre-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-600 text-white">All</button>
+        <button onclick="filterGenre('Romance')" class="genre-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#16161d] text-gray-300 border border-white/10">Romance</button>
+        <button onclick="filterGenre('Thriller')" class="genre-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#16161d] text-gray-300 border border-white/10">Thriller</button>
+        <button onclick="filterGenre('Action')" class="genre-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#16161d] text-gray-300 border border-white/10">Action</button>
+        <button onclick="filterGenre('Drama')" class="genre-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#16161d] text-gray-300 border border-white/10">Drama</button>
+      </div>
+      <div id="search-results" class="grid grid-cols-2 gap-4"></div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-[#0d0d12]/95 backdrop-blur-lg border-t border-white/10 px-4 py-2.5 flex items-center justify-around z-30">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-purple-500 transition">
+        <i class="fas fa-home text-lg"></i>
+        <span class="text-[11px] font-semibold">Home</span>
+      </button>
+      <button onclick="switchTab('explore')" id="nav-explore" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white transition">
+        <i class="fas fa-film text-lg"></i>
+        <span class="text-[11px] font-medium">Explore</span>
+      </button>
+      <button onclick="switchTab('downloads')" id="nav-downloads" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white transition relative">
+        <i class="fas fa-download text-lg"></i>
+        <span class="text-[11px] font-medium">Downloads</span>
+        <span id="dl-badge" class="hidden absolute -top-1 right-1.5 w-4 h-4 rounded-full bg-purple-600 text-[9px] font-bold text-white flex items-center justify-center">0</span>
+      </button>
+      <button onclick="switchTab('search')" id="nav-search" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white transition">
+        <i class="fas fa-search text-lg"></i>
+        <span class="text-[11px] font-medium">Search</span>
+      </button>
+    </nav>
+
+    <!-- Side Navigation Drawer -->
+    <div id="drawer-overlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden"></div>
+    <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-[#121218] border-r border-white/10 z-50 -translate-x-full slide-drawer flex flex-col justify-between p-5">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center font-extrabold text-base">A</div>
+            <div>
+              <h3 class="font-extrabold text-base text-white">Aadity Studio</h3>
+              <p class="text-[11px] text-purple-400">Original Micro-Dramas</p>
+            </div>
+          </div>
+          <button onclick="toggleDrawer(false)" class="text-gray-400 hover:text-white p-1">
+            <i class="fas fa-times text-lg"></i>
+          </button>
+        </div>
+
+        <div class="mt-5 space-y-1.5">
+          <button onclick="switchTab('home'); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/5">
+            <i class="fas fa-home w-5 text-purple-400"></i> Home
+          </button>
+          <button onclick="switchTab('explore'); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/5">
+            <i class="fas fa-fire w-5 text-orange-400"></i> Trending & Explore
+          </button>
+          <button onclick="switchTab('downloads'); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/5">
+            <i class="fas fa-download w-5 text-emerald-400"></i> Offline Downloads
+          </button>
+          <button onclick="openVipModal(); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/5">
+            <i class="fas fa-crown w-5 text-amber-400"></i> Aadity Studio VIP
+          </button>
+          <button onclick="openAdminModal(); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-purple-300 bg-purple-600/15 border border-purple-500/30 hover:bg-purple-600/25 mt-3">
+            <i class="fas fa-lock w-5 text-purple-400"></i> Admin Upload Panel
+          </button>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-white/10">
+          <p class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mb-2.5 px-2">Follow Creator</p>
+          <div class="flex gap-2.5 px-2">
+            <a href="https://www.instagram.com/aadity_banna_69" target="_blank" class="flex-1 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-center text-xs font-semibold text-pink-400 border border-white/10">
+              <i class="fab fa-instagram mr-1"></i> Instagram
+            </a>
+            <a href="https://youtube.com/@aadity_68" target="_blank" class="flex-1 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-center text-xs font-semibold text-red-400 border border-white/10">
+              <i class="fab fa-youtube mr-1"></i> YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-gray-400">
+        <span id="sync-status" class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Cloud Live Sync</span>
+        </span>
+        <span>v2.1</span>
+      </div>
+    </aside>
+
+    <!-- Video Player Modal -->
+    <div id="player-modal" class="fixed inset-0 bg-black/95 z-50 hidden flex-col justify-center items-center p-4">
+      <div class="w-full max-w-[420px] bg-[#14141c] rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
+          <h3 id="player-title" class="font-bold text-sm truncate pr-4">Show Title</h3>
+          <button onclick="closePlayer()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div id="player-container" class="w-full aspect-video bg-black flex items-center justify-center relative"></div>
+        <div class="p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="player-meta" class="text-xs text-purple-400 font-semibold truncate">Romance • 26L Views</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="player-download-btn" onclick="downloadCurrentShow()" class="text-xs bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-full font-bold flex items-center gap-1.5 shadow-md shadow-purple-600/30 active:scale-95 transition">
+                <i class="fas fa-download"></i> <span>Download</span>
+              </button>
+              <button onclick="shareShow()" class="text-xs bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-full font-semibold">
+                <i class="fas fa-share-alt mr-1"></i> Share
+              </button>
+            </div>
+          </div>
+          <!-- Download Progress Bar -->
+          <div id="download-progress-wrap" class="hidden space-y-1">
+            <div class="flex justify-between text-[11px] text-purple-300 font-semibold">
+              <span id="download-status-text">Downloading MP4...</span>
+              <span id="download-percent">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div id="download-bar" class="h-full bg-gradient-to-r from-purple-500 to-emerald-400 w-0 transition-all duration-200"></div>
+            </div>
+          </div>
+          <p id="player-desc" class="text-xs text-gray-400 leading-relaxed">Watch & download exclusive full HD episodes on Aadity Studio.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIP Trial Modal -->
+    <div id="vip-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="w-full max-w-[380px] bg-gradient-to-b from-[#1e1530] to-[#121218] rounded-3xl p-6 border border-purple-500/30 text-center relative shadow-2xl">
+        <button onclick="closeVipModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+          <i class="fas fa-times text-lg"></i>
+        </button>
+        <div class="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center mx-auto text-2xl mb-3">👑</div>
+        <h3 class="text-xl font-extrabold text-white">Aadity Studio VIP</h3>
+        <p class="text-xs text-gray-300 mt-1">Unlock all Micro-Dramas, Ad-Free HD & Offline Downloads</p>
+        <div class="mt-5 space-y-2.5 text-left">
+          <div class="p-3.5 rounded-2xl bg-purple-600/20 border-2 border-purple-500 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-purple-300">7-Day Trial Pack</p>
+              <p class="text-[11px] text-gray-400">Auto-renews at ₹99/month</p>
+            </div>
+            <span class="text-lg font-extrabold text-white">₹2</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-white">Annual VIP Pass</p>
+              <p class="text-[11px] text-gray-400">Best Value • 12 Months</p>
+            </div>
+            <span class="text-lg font-extrabold text-amber-400">₹499</span>
+          </div>
+        </div>
+        <button onclick="activateTrial()" class="w-full mt-5 py-3 rounded-xl vip-btn-glow font-bold text-sm text-white shadow-lg">
+          Start ₹2 Trial Now →
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Upload Panel Modal (Password: aadity) -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+      <div class="w-full max-w-[400px] bg-[#14141c] rounded-2xl border border-purple-500/30 p-5 shadow-2xl my-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 class="font-extrabold text-base text-purple-300 flex items-center gap-2">
+            <i class="fas fa-shield-alt"></i> Admin Upload Panel
+          </h3>
+          <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- Password Lock Screen -->
+        <div id="admin-lock-screen" class="py-6 space-y-4">
+          <p class="text-xs text-gray-300 text-center">Enter Admin Password to manage Aadity Studio content</p>
+          <input id="admin-pass-input" type="password" placeholder="Enter password..." class="w-full bg-[#0a0a0d] border border-white/15 rounded-xl px-4 py-3 text-sm text-white text-center tracking-widest focus:outline-none focus:border-purple-500">
+          <p id="admin-pass-error" class="text-xs text-red-400 text-center hidden">Wrong password! Try again.</p>
+          <button onclick="verifyAdminPassword()" class="w-full py-3 rounded-xl vip-btn-glow font-bold text-sm text-white">
+            Unlock Panel 🔓
+          </button>
+        </div>
+
+        <!-- Unlocked Upload Dashboard -->
+        <div id="admin-dashboard" class="hidden pt-4 space-y-3">
+          <div>
+            <label class="text-[11px] text-gray-400 font-semibold">Show / Movie Title *</label>
+            <input id="up-title" type="text" placeholder="e.g., Kolhapur Ka Raja" class="w-full mt-1 bg-[#0a0a0d] border border-white/10 rounded-lg px-3 py-2 text-xs text-white">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-gray-400 font-semibold">Genre</label>
+              <select id="up-genre" class="w-full mt-1 bg-[#0a0a0d] border border-white/10 rounded-lg px-2.5 py-2 text-xs text-white">
+                <option value="Romance">Romance</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Action">Action</option>
+                <option value="Drama">Drama</option>
+                <option value="Horror">Horror</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-gray-400 font-semibold">Views Display</label>
+              <input id="up-views" type="text" value="15L" placeholder="e.g., 26L or 2Cr" class="w-full mt-1 bg-[#0a0a0d] border border-white/10 rounded-lg px-3 py-2 text-xs text-white">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-gray-400 font-semibold">Trending Rank #</label>
+              <input id="up-rank" type="number" value="1" min="1" max="20" class="w-full mt-1 bg-[#0a0a0d] border border-white/10 rounded-lg px-3 py-2 text-xs text-white">
+            </div>
+            <div class="flex items-end pb-1">
+              <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+                <input id="up-hero" type="checkbox" class="accent-purple-600 w-4 h-4">
+                <span>Add to Hero Banner</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 font-semibold">Poster Image URL (or pick file below)</label>
+            <input id="up-poster" type="url" placeholder="https://..." class="w-full mt-1 bg-[#0a0a0d] border border-white/10 rounded-lg px-3 py-2 text-xs text-white">
+            <input id="up-poster-file" type="file" accept="image/*" onchange="handleLocalPoster(event)" class="mt-1.5 text-[11px] text-gray-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:bg-purple-600/30 file:text-purple-200">
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 font-semibold">Video URL (MP4 or YouTube link)</label>
+            <input id="up-video" type="url" placeholder="https://youtube.com/... or .mp4" class="w-full mt-1 bg-[#0a0a0d] border border-white/10 rounded-lg px-3 py-2 text-xs text-white">
+          </div>
+          <button onclick="publishShow()" class="w-full py-2.5 rounded-xl vip-btn-glow font-bold text-xs text-white mt-2">
+            + Publish to Aadity Studio
+          </button>
+
+          <!-- Manage Existing Shows -->
+          <div class="pt-3 border-t border-white/10">
+            <p class="text-[11px] font-bold text-gray-400 mb-2">Manage Published Shows</p>
+            <div id="admin-shows-list" class="max-h-36 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase Realtime Sync & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Default Flagship Shows matching screenshot
+    const DEFAULT_SHOWS = [
+      {
+        id: 'default-1',
+        title: 'Operation: Papa Meri Jaan',
+        genre: 'Drama',
+        views: '3.4Cr',
+        rank: 0,
+        isHero: true,
+        poster: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=80',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+      },
+      {
+        id: 'default-2',
+        title: 'Kolhapur Ka Raja',
+        genre: 'Romance',
+        views: '26L',
+        rank: 1,
+        isHero: true,
+        poster: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4'
+      },
+      {
+        id: 'default-3',
+        title: 'Jamai No. 1',
+        genre: 'Thriller',
+        views: '2Cr',
+        rank: 2,
+        isHero: true,
+        badge: '2 CRORE+ VIEWS',
+        poster: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4'
+      },
+      {
+        id: 'default-4',
+        title: 'Mayavi Nagri',
+        genre: 'Action',
+        views: '85L',
+        rank: 3,
+        isHero: false,
+        poster: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4'
+      },
+      {
+        id: 'default-5',
+        title: 'Safar-e-Ishq',
+        genre: 'Romance',
+        views: '62L',
+        rank: 4,
+        isHero: false,
+        poster: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4'
+      }
+    ];
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAadityStudioDemoKey123456789",
+      authDomain: "aadity-studio-ott.firebaseapp.com",
+      projectId: "aadity-studio-ott",
+      storageBucket: "aadity-studio-ott.appspot.com",
+      messagingSenderId: "102938475610",
+      appId: "1:102938475610:web:aaditystudio2026"
+    };
+
+    let db = null;
+    let useCloud = false;
+    let shows = JSON.parse(localStorage.getItem('aadity_studio_shows')) || [...DEFAULT_SHOWS];
+    let savedDownloads = JSON.parse(localStorage.getItem('aadity_studio_downloads')) || [];
+    let currentHeroIndex = 0;
+    let activeGenre = 'All';
+    let activePlayerShow = null;
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      const q = query(collection(db, "shows"), orderBy("rank", "asc"));
+      onSnapshot(q, (snapshot) => {
+        if (!snapshot.empty) {
+          shows = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          localStorage.setItem('aadity_studio_shows', JSON.stringify(shows));
+        }
+        useCloud = true;
+        renderAll();
+      }, () => {
+        useCloud = false;
+        renderAll();
+      });
+    } catch (e) {
+      renderAll();
+    }
+
+    // Auto-rotate Hero Carousel
+    setInterval(() => {
+      const heroes = shows.filter(s => s.isHero);
+      if (heroes.length > 1) {
+        currentHeroIndex = (currentHeroIndex + 1) % heroes.length;
+        renderHero();
+      }
+    }, 4500);
+
+    function renderHero() {
+      const heroes = shows.filter(s => s.isHero);
+      const list = heroes.length ? heroes : shows;
+      if (!list.length) return;
+      const item = list[currentHeroIndex % list.length];
+      document.getElementById('hero-img').src = item.poster;
+      document.getElementById('hero-title').textContent = item.title;
+
+      const dotsEl = document.getElementById('hero-dots');
+      dotsEl.innerHTML = list.map((_, idx) => `
+        <button onclick="setHeroSlide(${idx})" class="h-1.5 rounded-full transition-all ${idx === (currentHeroIndex % list.length) ? 'w-5 bg-white' : 'w-1.5 bg-white/30'}"></button>
+      `).join('');
+    }
+
+    function renderTrending() {
+      const ranked = [...shows].filter(s => s.rank > 0).sort((a, b) => a.rank - b.rank);
+      const grid = document.getElementById('trending-grid');
+      grid.innerHTML = ranked.map(show => {
+        const isOdd = show.rank % 2 !== 0;
+        const isSaved = savedDownloads.some(d => d.id === show.id);
+        return `
+          <div onclick="openPlayer('${show.id}')" class="cursor-pointer group">
+            <div class="relative flex items-end">
+              <!-- Outlined Rank Number -->
+              <span class="rank-outline absolute bottom-2 ${isOdd ? '-left-3' : '-right-2'} z-0">${show.rank}</span>
+              <div class="poster-card w-full relative z-10 border border-white/10 shadow-lg group-hover:scale-[1.02] transition">
+                <img src="${show.poster}" alt="${show.title}" class="w-full h-full object-cover">
+                <button onclick="event.stopPropagation(); triggerDownloadById('${show.id}')" title="Download Show" class="absolute top-2 right-2 w-7 h-7 rounded-full ${isSaved ? 'bg-emerald-500 text-black' : 'bg-black/65 text-white hover:bg-purple-600'} backdrop-blur-md flex items-center justify-center text-xs border border-white/15 shadow transition">
+                  <i class="fas ${isSaved ? 'fa-check' : 'fa-download'}"></i>
+                </button>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent pointer-events-none"></div>
+                ${show.badge ? `<span class="absolute bottom-9 right-2 bg-amber-500 text-black text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow">${show.badge}</span>` : ''}
+                <p class="absolute bottom-2.5 left-2.5 right-2.5 text-center font-extrabold text-sm text-amber-300 drop-shadow uppercase tracking-wide truncate">${show.title}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between mt-2 px-1 text-xs">
+              <span class="text-gray-300 font-medium">${show.genre}</span>
+              <span class="text-gray-400 font-semibold flex items-center gap-1">
+                <i class="fas fa-play text-[9px] text-gray-400"></i> ${show.views}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderExplore() {
+      document.getElementById('explore-count').textContent = `${shows.length} Originals`;
+      const list = document.getElementById('explore-list');
+      list.innerHTML = shows.map(show => {
+        const isSaved = savedDownloads.some(d => d.id === show.id);
+        return `
+        <div onclick="openPlayer('${show.id}')" class="bg-[#14141c] rounded-2xl overflow-hidden border border-white/10 flex gap-3 p-2.5 cursor-pointer hover:border-purple-500/40 transition">
+          <img src="${show.poster}" class="w-24 h-32 rounded-xl object-cover shrink-0">
+          <div class="flex flex-col justify-between py-1 flex-1 min-w-0">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-600/20 text-purple-300">${show.genre}</span>
+                <button onclick="event.stopPropagation(); triggerDownloadById('${show.id}')" class="text-[11px] px-2.5 py-1 rounded-full ${isSaved ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-white/10 text-gray-200 hover:bg-purple-600'} font-semibold transition">
+                  <i class="fas ${isSaved ? 'fa-check' : 'fa-download'} mr-1"></i> ${isSaved ? 'Saved' : 'Download'}
+                </button>
+              </div>
+              <h3 class="font-bold text-base text-white mt-1.5 truncate">${show.title}</h3>
+              <p class="text-xs text-gray-400 mt-1 line-clamp-2">Aadity Studio Exclusive Micro-Drama • Full HD Episodes</p>
+            </div>
+            <div class="flex items-center justify-between text-xs text-gray-300 pt-2">
+              <span>▶ ${show.views} Views</span>
+              <span class="text-purple-400 font-bold">Watch Now →</span>
+            </div>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    function renderDownloads() {
+      const countEl = document.getElementById('downloads-count');
+      const badgeEl = document.getElementById('dl-badge');
+      const listEl = document.getElementById('downloads-list');
+
+      countEl.textContent = `${savedDownloads.length} Saved`;
+      if (savedDownloads.length > 0) {
+        badgeEl.textContent = savedDownloads.length;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+
+      if (!savedDownloads.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-16 bg-[#14141c] rounded-2xl border border-white/5 px-6">
+            <div class="w-14 h-14 rounded-full bg-purple-600/15 text-purple-400 flex items-center justify-center mx-auto text-xl mb-3">
+              <i class="fas fa-download"></i>
+            </div>
+            <h3 class="font-bold text-sm text-white">No Downloads Yet</h3>
+            <p class="text-xs text-gray-400 mt-1">Tap the download button on any movie or episode to save it here for quick offline access.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = savedDownloads.map(item => `
+        <div onclick="openPlayer('${item.id}')" class="bg-[#14141c] rounded-2xl border border-white/10 p-2.5 flex items-center gap-3 cursor-pointer hover:border-purple-500/40 transition">
+          <div class="relative w-20 h-24 rounded-xl overflow-hidden shrink-0">
+            <img src="${item.poster}" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+              <i class="fas fa-play text-white text-sm"></i>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded">✓ Downloaded • HD</span>
+            <h4 class="font-bold text-sm text-white mt-1 truncate">${item.title}</h4>
+            <p class="text-[11px] text-gray-400 mt-0.5">${item.genre} • Saved ${item.savedAt || 'Today'}</p>
+            <div class="flex items-center gap-2 mt-2">
+              <button onclick="event.stopPropagation(); directFileSave('${item.id}')" class="text-[11px] bg-purple-600/25 text-purple-300 px-2.5 py-1 rounded-lg font-semibold">
+                <i class="fas fa-file-video mr-1"></i> Save MP4 to Device
+              </button>
+              <button onclick="event.stopPropagation(); removeDownload('${item.id}')" class="text-[11px] bg-red-500/15 text-red-400 px-2.5 py-1 rounded-lg font-semibold">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSearch(queryText = '') {
+      const q = queryText.toLowerCase().trim();
+      const filtered = shows.filter(s => {
+        const matchesQuery = !q || s.title.toLowerCase().includes(q) || s.genre.toLowerCase().includes(q);
+        const matchesGenre = activeGenre === 'All' || s.genre === activeGenre;
+        return matchesQuery && matchesGenre;
+      });
+      document.getElementById('search-results').innerHTML = filtered.map(show => `
+        <div onclick="openPlayer('${show.id}')" class="cursor-pointer">
+          <div class="poster-card border border-white/10">
+            <img src="${show.poster}" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+            <p class="absolute bottom-2 left-2 right-2 text-xs font-bold text-white truncate">${show.title}</p>
+          </div>
+          <div class="flex justify-between text-[11px] text-gray-400 mt-1.5 px-0.5">
+            <span>${show.genre}</span>
+            <span>▶ ${show.views}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminList() {
+      const el = document.getElementById('admin-shows-list');
+      el.innerHTML = shows.map(s => `
+        <div class="flex items-center justify-between bg-[#0a0a0d] px-2.5 py-2 rounded-lg border border-white/5 text-xs">
+          <span class="truncate pr-2 font-medium">#${s.rank || 'Hero'} • ${s.title}</span>
+          <button onclick="deleteShow('${s.id}')" class="text-red-400 hover:text-red-300 px-1.5">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderHero();
+      renderTrending();
+      renderExplore();
+      renderDownloads();
+      renderSearch(document.getElementById('search-input')?.value || '');
+      renderAdminList();
+    }
+
+    // Download Handlers
+    window.triggerDownloadById = async (id) => {
+      const show = shows.find(s => s.id === id);
+      if (!show) return;
+
+      if (!savedDownloads.some(d => d.id === show.id)) {
+        savedDownloads.unshift({
+          ...show,
+          savedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+        });
+        localStorage.setItem('aadity_studio_downloads', JSON.stringify(savedDownloads));
+        renderAll();
+      }
+
+      await window.directFileSave(id);
+    };
+
+    window.directFileSave = async (id) => {
+      const show = shows.find(s => s.id === id) || savedDownloads.find(s => s.id === id);
+      if (!show) return;
+      const url = show.videoUrl || '';
+      const cleanName = show.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '_AadityStudio.mp4';
+
+      const progressWrap = document.getElementById('download-progress-wrap');
+      const progressBar = document.getElementById('download-bar');
+      const progressPct = document.getElementById('download-percent');
+      const statusText = document.getElementById('download-status-text');
+
+      if (!document.getElementById('player-modal').classList.contains('hidden')) {
+        progressWrap.classList.remove('hidden');
+        progressBar.style.width = '25%';
+        progressPct.textContent = '25%';
+        statusText.textContent = 'Preparing video file...';
+      }
+
+      if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        if (progressWrap) {
+          progressBar.style.width = '100%';
+          progressPct.textContent = '100%';
+          statusText.textContent = 'Saved to App Downloads!';
+        }
+        alert(`"${show.title}" saved to your Aadity Studio Downloads tab!`);
+        return;
+      }
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Direct fetch blocked by CORS');
+        const blob = await res.blob();
+        if (progressWrap) {
+          progressBar.style.width = '100%';
+          progressPct.textContent = '100%';
+          statusText.textContent = 'Download Complete!';
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = cleanName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      } catch (e) {
+        if (progressWrap) {
+          progressBar.style.width = '100%';
+          progressPct.textContent = '100%';
+          statusText.textContent = 'Saved & Opened Download!';
+        }
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = cleanName;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    };
+
+    window.downloadCurrentShow = () => {
+      if (activePlayerShow) {
+        window.triggerDownloadById(activePlayerShow.id);
+      }
+    };
+
+    window.removeDownload = (id) => {
+      savedDownloads = savedDownloads.filter(d => d.id !== id);
+      localStorage.setItem('aadity_studio_downloads', JSON.stringify(savedDownloads));
+      renderAll();
+    };
+
+    // Window Handlers
+    window.setHeroSlide = (idx) => { currentHeroIndex = idx; renderHero(); };
+    window.playCurrentHero = () => {
+      const heroes = shows.filter(s => s.isHero);
+      const list = heroes.length ? heroes : shows;
+      if (list.length) window.openPlayer(list[currentHeroIndex % list.length].id);
+    };
+
+    window.switchTab = (tab) => {
+      ['home', 'explore', 'downloads', 'search'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.classList.toggle('text-purple-500', t === tab);
+        navBtn.classList.toggle('text-gray-400', t !== tab);
+      });
+    };
+
+    window.toggleDrawer = (open) => {
+      document.getElementById('drawer-overlay').classList.toggle('hidden', !open);
+      document.getElementById('side-drawer').classList.toggle('-translate-x-full', !open);
+    };
+
+    window.openVipModal = () => { document.getElementById('vip-modal').classList.replace('hidden', 'flex'); };
+    window.closeVipModal = () => { document.getElementById('vip-modal').classList.replace('flex', 'hidden'); };
+    window.activateTrial = () => {
+      alert('Welcome to Aadity Studio VIP! Your 7-Day Trial is now active.');
+      window.closeVipModal();
+    };
+
+    window.openPlayer = (id) => {
+      const show = shows.find(s => s.id === id) || savedDownloads.find(s => s.id === id);
+      if (!show) return;
+      activePlayerShow = show;
+      document.getElementById('player-title').textContent = show.title;
+      document.getElementById('player-meta').textContent = `${show.genre} • ${show.views} Views`;
+      document.getElementById('download-progress-wrap').classList.add('hidden');
+
+      const isSaved = savedDownloads.some(d => d.id === show.id);
+      const dlBtn = document.getElementById('player-download-btn');
+      dlBtn.innerHTML = isSaved
+        ? `<i class="fas fa-check"></i> <span>Downloaded</span>`
+        : `<i class="fas fa-download"></i> <span>Download</span>`;
+
+      const container = document.getElementById('player-container');
+      const url = show.videoUrl || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
+
+      if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        const vidId = url.includes('v=') ? url.split('v=')[1].split('&')[0] : url.split('/').pop();
+        container.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${vidId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      } else {
+        container.innerHTML = `<video class="w-full h-full" src="${url}" controls controlsList="download" autoplay playsinline></video>`;
+      }
+      document.getElementById('player-modal').classList.replace('hidden', 'flex');
+    };
+
+    window.closePlayer = () => {
+      document.getElementById('player-container').innerHTML = '';
+      document.getElementById('player-modal').classList.replace('flex', 'hidden');
+      activePlayerShow = null;
+    };
+
+    window.shareShow = () => {
+      const title = document.getElementById('player-title').textContent;
+      if (navigator.share) {
+        navigator.share({ title: `${title} - Aadity Studio`, url: window.location.href });
+      } else {
+        alert(`Link copied for "${title}" on Aadity Studio!`);
+      }
+    };
+
+    window.handleSearch = (val) => renderSearch(val);
+    window.filterGenre = (genre) => {
+      activeGenre = genre;
+      document.querySelectorAll('.genre-pill').forEach(btn => {
+        const active = btn.textContent === genre;
+        btn.className = `genre-pill px-3 py-1.5 rounded-full text-xs font-semibold ${active ? 'bg-purple-600 text-white' : 'bg-[#16161d] text-gray-300 border border-white/10'}`;
+      });
+      renderSearch(document.getElementById('search-input').value);
+    };
+
+    // Admin Panel Logic (Password: aadity)
+    window.openAdminModal = () => {
+      document.getElementById('admin-modal').classList.replace('hidden', 'flex');
+    };
+    window.closeAdminModal = () => {
+      document.getElementById('admin-modal').classList.replace('flex', 'hidden');
+    };
+    window.verifyAdminPassword = () => {
+      const pass = document.getElementById('admin-pass-input').value.trim();
+      if (pass === 'aadity') {
+        document.getElementById('admin-lock-screen').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('admin-pass-error').classList.add('hidden');
+      } else {
+        document.getElementById('admin-pass-error').classList.remove('hidden');
+      }
+    };
+
+    window.handleLocalPoster = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById('up-poster').value = reader.result; };
+      reader.readAsDataURL(file);
+    };
+
+    window.publishShow = async () => {
+      const title = document.getElementById('up-title').value.trim();
+      const poster = document.getElementById('up-poster').value.trim();
+      if (!title || !poster) {
+        alert('Please enter Show Title and Poster Image!');
+        return;
+      }
+      const newShow = {
+        title,
+        genre: document.getElementById('up-genre').value,
+        views: document.getElementById('up-views').value.trim() || '10L',
+        rank: parseInt(document.getElementById('up-rank').value) || 1,
+        isHero: document.getElementById('up-hero').checked,
+        poster,
+        videoUrl: document.getElementById('up-video').value.trim() || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+      };
+
+      if (useCloud && db) {
+        try {
+          await addDoc(collection(db, "shows"), newShow);
+        } catch (err) {
+          newShow.id = 'local-' + Date.now();
+          shows.push(newShow);
+          localStorage.setItem('aadity_studio_shows', JSON.stringify(shows));
+          renderAll();
+        }
+      } else {
+        newShow.id = 'local-' + Date.now();
+        shows.push(newShow);
+        localStorage.setItem('aadity_studio_shows', JSON.stringify(shows));
+        renderAll();
+      }
+
+      document.getElementById('up-title').value = '';
+      document.getElementById('up-poster').value = '';
+      document.getElementById('up-video').value = '';
+      alert('Show published to Aadity Studio!');
+    };
+
+    window.deleteShow = async (id) => {
+      if (useCloud && db && !id.startsWith('default-') && !id.startsWith('local-')) {
+        await deleteDoc(doc(db, "shows", id));
+      } else {
+        shows = shows.filter(s => s.id !== id);
+        localStorage.setItem('aadity_studio_shows', JSON.stringify(shows));
+        renderAll();
+      }
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
